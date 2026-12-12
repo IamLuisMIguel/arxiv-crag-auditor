@@ -1,0 +1,47 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    container_name: arxiv-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - crag-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: arxiv-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Dentro de Docker, la API se conecta a Qdrant usando el nombre del servicio
+      - QDRANT_URL=http://qdrant:6333
+    volumes:
+      # Monta src/ en desarrollo para ver cambios sin reconstruir la imagen
+      - ./src:/app/src
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    command: >
+      uv run --no-dev uvicorn src.api.main:app
+      --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - crag-network
+
+volumes:
+  qdrant_data:
+
+networks:
+  crag-network:
+    driver: bridge
