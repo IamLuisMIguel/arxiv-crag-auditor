@@ -6,3 +6,6 @@ __pycache__/
 .env
 data/raw/*.pdf
 qdrant_storage/
+
+# Local corpus & artifacts
+data/
