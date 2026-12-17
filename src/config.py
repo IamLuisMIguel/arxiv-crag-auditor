@@ -24,9 +24,10 @@ class Settings(BaseSettings):
     qdrant_collection_name: str = Field(default="arxiv_papers")
 
     # Modelos e Inferencia
-    openai_api_key: str = Field(..., min_length=10)
-    embedding_model: str = "text-embedding-3-small"
-    llm_model: str = "gpt-4o-mini"
+    gemini_api_key: str = Field(..., min_length=10)
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
+    embedding_dim: int = 768
 
     # Hiperparámetros RAG
     top_k_retrieval: int = Field(default=25, ge=5, le=100)
